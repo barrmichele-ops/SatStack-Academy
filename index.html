@@ -1,0 +1,844 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SatStack Academy | Bitcoin Business Game</title>
+  <meta name="description" content="A classroom-ready Bitcoin and entrepreneurship simulation for youth learners, clubs, and families.">
+  <style>
+    :root {
+      --ink: #171717;
+      --muted: #5f6670;
+      --paper: #fbfaf7;
+      --panel: #ffffff;
+      --line: #dedbd2;
+      --orange: #f7931a;
+      --gold: #f7c948;
+      --green: #16895f;
+      --blue: #2764b2;
+      --red: #c93d32;
+      --violet: #6f4bb5;
+      --shadow: 0 16px 36px rgba(29, 24, 18, .12);
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        linear-gradient(135deg, rgba(247,147,26,.14), transparent 38%),
+        linear-gradient(225deg, rgba(39,100,178,.12), transparent 46%),
+        var(--paper);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      letter-spacing: 0;
+    }
+
+    button, select { font: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid rgba(39,100,178,.35); outline-offset: 3px; }
+
+    .shell { max-width: 1180px; margin: 0 auto; padding: 16px 16px 72px; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+      margin: 0 -16px 18px;
+      padding: 10px 16px;
+      border-bottom: 1px solid rgba(222,219,210,.9);
+      background: rgba(251,250,247,.92);
+      backdrop-filter: blur(14px);
+    }
+
+    .brand { display: flex; gap: 10px; align-items: center; min-width: 0; }
+    .mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: var(--orange);
+      color: #111;
+      font-size: 1.35rem;
+      font-weight: 950;
+      box-shadow: inset 0 -4px 0 rgba(0,0,0,.12);
+    }
+    .brand strong { display: block; font-size: .98rem; }
+    .brand span { display: block; color: var(--muted); font-size: .78rem; font-weight: 750; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .tabs { display: flex; gap: 7px; flex-wrap: wrap; justify-content: flex-end; }
+    .tab, .small-btn, .primary-btn {
+      min-height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 11px;
+      background: #fff;
+      color: var(--ink);
+      font-weight: 850;
+    }
+    .tab.active { color: #111; border-color: rgba(247,147,26,.65); background: #fff4df; }
+    .primary-btn { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .small-btn.orange { background: var(--orange); border-color: var(--orange); color: #111; }
+
+    .hero {
+      min-height: 430px;
+      display: grid;
+      grid-template-columns: minmax(0, .92fr) minmax(320px, 1.08fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+    .hero-copy, .game-board, .panel, .card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.86);
+      box-shadow: var(--shadow);
+    }
+    .hero-copy { padding: 26px; display: flex; flex-direction: column; justify-content: space-between; }
+    .eyebrow {
+      display: inline-flex;
+      width: max-content;
+      max-width: 100%;
+      padding: 6px 9px;
+      border-radius: 8px;
+      background: #eef5ff;
+      color: var(--blue);
+      font-size: .73rem;
+      font-weight: 950;
+      text-transform: uppercase;
+    }
+    h1, h2, h3 { margin: 0; letter-spacing: 0; }
+    h1 { margin-top: 16px; max-width: 10ch; font-size: clamp(3rem, 8vw, 6.5rem); line-height: .9; }
+    .lead { max-width: 58ch; color: #353b42; font-size: 1.02rem; line-height: 1.65; margin: 18px 0 22px; }
+    .hero-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .stat {
+      min-height: 72px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      padding: 11px;
+    }
+    .stat b { display: block; font-size: clamp(1.08rem, 2vw, 1.55rem); line-height: 1.05; }
+    .stat span { display: block; margin-top: 4px; color: var(--muted); font-size: .7rem; font-weight: 900; text-transform: uppercase; }
+
+    .game-board { padding: 16px; min-height: 430px; }
+    .scenario {
+      min-height: 142px;
+      border-radius: 8px;
+      padding: 18px;
+      color: #fff;
+      background:
+        linear-gradient(rgba(23,23,23,.62), rgba(23,23,23,.74)),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='420' viewBox='0 0 900 420'%3E%3Crect width='900' height='420' fill='%23f7931a'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.42' stroke-width='10'%3E%3Cpath d='M70 310c125-92 258-118 398-80s238 22 362-64'/%3E%3Cpath d='M64 90c152 82 295 96 430 42s252-42 350 38'/%3E%3C/g%3E%3Cg fill='%23171717' fill-opacity='.28'%3E%3Ccircle cx='170' cy='170' r='74'/%3E%3Ccircle cx='690' cy='270' r='102'/%3E%3C/g%3E%3Ctext x='450' y='245' text-anchor='middle' font-family='Arial' font-size='190' font-weight='900' fill='%23ffffff' fill-opacity='.34'%3E%E2%82%BF%3C/text%3E%3C/svg%3E");
+      background-size: cover;
+      background-position: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+    .scenario h2 { font-size: clamp(1.45rem, 4vw, 2.5rem); }
+    .scenario p { margin: 8px 0 0; max-width: 63ch; line-height: 1.48; font-weight: 730; }
+
+    .choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-top: 12px; }
+    .choice {
+      min-height: 116px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      padding: 13px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .choice:hover { border-color: rgba(247,147,26,.8); transform: translateY(-1px); }
+    .choice b { font-size: .95rem; }
+    .choice span { color: var(--muted); font-size: .82rem; line-height: 1.4; font-weight: 680; }
+    .choice.selected { border-color: var(--orange); background: #fff4df; }
+    .choice.locked { opacity: .48; cursor: not-allowed; }
+    .choice-hint {
+      display: inline-flex;
+      width: max-content;
+      max-width: 100%;
+      border-radius: 999px;
+      padding: 4px 8px;
+      margin-top: auto;
+      background: #f4f2ec;
+      color: #3f464d;
+      font-size: .69rem;
+      font-weight: 950;
+      text-transform: uppercase;
+    }
+    .delta-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: auto; }
+    .delta {
+      display: inline-flex;
+      border-radius: 999px;
+      padding: 3px 7px;
+      background: #f4f2ec;
+      color: #34302b;
+      font-size: .69rem;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+    .delta.good { background: #e7f7ef; color: #126040; }
+    .delta.bad { background: #fff0ee; color: #9d281f; }
+
+    .outcome {
+      display: none;
+      margin-top: 10px;
+      border-radius: 8px;
+      border: 1px solid #d6eadf;
+      background: #f1fbf6;
+      padding: 12px;
+      color: #173d2d;
+      line-height: 1.45;
+      font-weight: 720;
+    }
+    .outcome.show { display: block; }
+    .outcome-actions { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .progress {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 5px;
+      margin: 7px 0 10px;
+    }
+    .step {
+      height: 8px;
+      border-radius: 8px;
+      background: #e6e3db;
+    }
+    .step.done { background: var(--orange); }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--muted);
+      font-size: .76rem;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .challenge-panel {
+      margin-top: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      padding: 12px;
+    }
+    .challenge-panel label {
+      display: block;
+      margin-bottom: 7px;
+      color: var(--muted);
+      font-size: .72rem;
+      font-weight: 950;
+      text-transform: uppercase;
+    }
+    .challenge-panel select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      padding: 9px 10px;
+      color: var(--ink);
+      font-weight: 800;
+    }
+
+    .report {
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .report-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      padding: 11px;
+    }
+    .report-card b { display: block; margin-bottom: 4px; }
+    .history-list { margin: 0; padding-left: 18px; color: #3f464d; line-height: 1.5; }
+
+    .section { display: none; }
+    .section.active { display: block; }
+    .section-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 12px; }
+    .panel { padding: 18px; }
+    .panel h2 { font-size: 1.55rem; margin-bottom: 8px; }
+    .panel p, .panel li { color: #3f464d; line-height: 1.55; }
+    .panel ul { padding-left: 19px; margin: 10px 0 0; }
+    .span-4 { grid-column: span 4; }
+    .span-6 { grid-column: span 6; }
+    .span-8 { grid-column: span 8; }
+    .span-12 { grid-column: span 12; }
+
+    .module-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .module {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      padding: 14px;
+    }
+    .module b { display: block; margin-bottom: 5px; }
+    .module span { color: var(--muted); font-size: .86rem; line-height: 1.45; font-weight: 690; }
+
+    .badge { display: inline-flex; border-radius: 8px; padding: 4px 7px; background: #eef5ff; color: var(--blue); font-size: .7rem; font-weight: 950; }
+
+    .teacher-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .alignment-check { margin: 12px 0; }
+    .tool {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      padding: 14px;
+    }
+    .tool h3 { font-size: 1rem; margin-bottom: 7px; }
+    .tool p { margin: 0; font-size: .9rem; }
+    .objective-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .objective {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      padding: 12px;
+      color: #3f464d;
+      line-height: 1.45;
+      font-weight: 700;
+    }
+
+    .footer-note {
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: .78rem;
+      line-height: 1.45;
+      text-align: center;
+    }
+
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; }
+      .span-4, .span-6, .span-8 { grid-column: span 12; }
+      .module-list, .teacher-tools, .objective-list { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 620px) {
+      .topbar { grid-template-columns: 1fr; }
+      .tabs { justify-content: stretch; }
+      .tab { flex: 1; }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .choices, .hero-actions { grid-template-columns: 1fr; }
+      h1 { font-size: clamp(2.35rem, 14vw, 3.8rem); line-height: .95; }
+      .choice { min-height: 98px; }
+      .hero-copy { padding: 20px; }
+    }
+
+    @media print {
+      .topbar, .hero-actions, .choices, .primary-btn, .small-btn { display: none !important; }
+      body { background: #fff; }
+      .section { display: block; margin-bottom: 18px; }
+      .hero { grid-template-columns: 1fr; }
+      .game-board, .hero-copy, .panel, .card { box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="mark">₿</div>
+        <div>
+          <strong>SatStack Academy</strong>
+          <span>Bitcoin business simulation for classrooms, clubs, and families</span>
+        </div>
+      </div>
+      <nav class="tabs" aria-label="Main sections">
+        <button class="tab active" data-tab="play">Play</button>
+        <button class="tab" data-tab="teacher">Teacher Guide</button>
+      </nav>
+    </header>
+
+    <section class="section active" id="play">
+      <div class="hero">
+        <div class="hero-copy">
+          <div>
+            <span class="eyebrow">Youth entrepreneurship + financial literacy</span>
+            <h1>Run the booth. Beat the hype.</h1>
+            <p class="lead">Your team has $120, nine decisions, and one school market. Keep customers happy, protect the wallet, explain Bitcoin clearly, and prove your booth can handle money pressure without getting played.</p>
+            <div class="hero-actions">
+              <button class="primary-btn" id="startBtn">Open The Booth</button>
+              <button class="small-btn orange" id="resetBtn">Start Over</button>
+            </div>
+            <div class="challenge-panel">
+              <label for="modeSelect">Class challenge</label>
+              <select id="modeSelect">
+                <option value="standard">Standard Market Day - balanced first run</option>
+                <option value="parent">Parent Night - trust matters more</option>
+                <option value="tech">Tech Club Fair - more sats, more scam pressure</option>
+                <option value="hard">Hard Mode - unlocks after one completed run</option>
+              </select>
+            </div>
+          </div>
+          <div class="footer-note">Education only. This game does not provide investment advice and never asks students to buy Bitcoin.</div>
+        </div>
+
+        <div class="game-board">
+          <div class="stats">
+            <div class="stat"><b id="cash">$120</b><span>Business Cash</span></div>
+            <div class="stat"><b id="sats">0</b><span>Sats Earned</span></div>
+            <div class="stat"><b id="trust">50</b><span>Customer Trust</span></div>
+            <div class="stat"><b id="score">0</b><span>Operator Score</span></div>
+          </div>
+          <div class="progress-label"><span id="decisionLabel">Ready</span><span id="modeLabel">Standard Market Day</span></div>
+          <div class="progress" id="progress"></div>
+          <div class="scenario">
+            <h2 id="roundTitle">School Market Launch</h2>
+            <p id="roundStory">Your team is opening a snack and sticker booth at the school market. Make nine business decisions and see whether your booth becomes teacher-approved.</p>
+          </div>
+          <div class="choices" id="choices"></div>
+          <div class="outcome" id="outcome" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="teacher">
+      <div class="section-grid">
+        <div class="panel span-8">
+          <h2>Teacher-Ready Classroom Module</h2>
+          <p>A classroom-safe Bitcoin and entrepreneurship activity for business, personal finance, economics, STEM, homeschool co-ops, and youth business clubs.</p>
+          <div class="objective-list">
+            <div class="objective"><b>Students will be able to:</b><br>Compare payment choices by speed, access, safety, and business risk.</div>
+            <div class="objective"><b>Students will be able to:</b><br>Answer "What is Bitcoin?" in simple, balanced, non-investment language.</div>
+            <div class="objective"><b>Students will be able to:</b><br>Explain why private keys and recovery phrases must stay private.</div>
+            <div class="objective"><b>Students will be able to:</b><br>Describe volatility and why a business still needs cash for operations.</div>
+            <div class="objective"><b>Students will be able to:</b><br>Defend a responsible business decision using evidence from their booth run.</div>
+          </div>
+          <div class="teacher-tools alignment-check">
+            <div class="tool"><h3>Claim Check: Scarcity</h3><p>Taught in The Limited Drop, where 30 items and 200 buyers force pricing, fairness, and waitlist decisions.</p></div>
+            <div class="tool"><h3>Claim Check: Payments</h3><p>Taught in Choose Payment Options, where students compare cash, supervised digital payments, Bitcoin, and unsafe key behavior.</p></div>
+            <div class="tool"><h3>Claim Check: Bitcoin</h3><p>Taught in Customer Question, where students practice a clear explanation without hype or heavy jargon.</p></div>
+            <div class="tool"><h3>Claim Check: Security</h3><p>Taught in Protect The Wallet, where recovery phrase choices create clear consequences.</p></div>
+            <div class="tool"><h3>Claim Check: Evidence</h3><p>Taught in the Booth Report, where students use their decision trail to defend the business plan.</p></div>
+          </div>
+          <div class="module-list">
+            <div class="module"><b>Foundation Path</b><span>Vocabulary, scarcity, scams, budgeting, and public/private keys.</span></div>
+            <div class="module"><b>Challenge Path</b><span>Tradeoffs, payment rails, volatility, regulation, and business use cases.</span></div>
+            <div class="module"><b>Advanced / Club Track</b><span>Unlock challenge modes, write a payment policy, and pitch a risk plan to a mock principal.</span></div>
+          </div>
+        </div>
+        <div class="panel span-4">
+          <h2>45-Minute Flow</h2>
+          <ul>
+            <li>5 min: warm-up money question</li>
+            <li>20 min: team game run</li>
+            <li>10 min: business reflection</li>
+            <li>10 min: exit ticket and discussion</li>
+          </ul>
+        </div>
+        <div class="panel span-12">
+          <h2>Student Answer Bank</h2>
+          <div class="teacher-tools">
+            <div class="tool"><h3>If Asked "What Is Bitcoin?"</h3><p>Bitcoin is digital money that can be sent over the internet without a bank in the middle. The network checks transactions, and there will only ever be 21 million bitcoin.</p></div>
+            <div class="tool"><h3>If Asked "Are You Investing?"</h3><p>No. In this class, we are using simulated payments to learn how money technology, risk, trust, and business choices work.</p></div>
+            <div class="tool"><h3>If Asked "What Are Sats?"</h3><p>Sats, short for satoshis, are tiny pieces of one bitcoin. They make small payments easier to talk about.</p></div>
+            <div class="tool"><h3>If Asked "What Should I Never Share?"</h3><p>Never share a private key or recovery phrase. Whoever has it can control the money.</p></div>
+          </div>
+        </div>
+        <div class="panel span-12">
+          <h2>Common Pushbacks</h2>
+          <div class="teacher-tools">
+            <div class="tool"><h3>"Isn't Bitcoin a scam?"</h3><p>Some scams use Bitcoin, just like scams use cash, gift cards, and payment apps. That does not make every use a scam. The smart question is: who is asking, what are they promising, and what risk are they hiding?</p></div>
+            <div class="tool"><h3>"Is it even real?"</h3><p>It is real as software, a network, and a market people use. It is not a physical coin, and it is not backed by a school, bank, or government in this activity.</p></div>
+            <div class="tool"><h3>"Isn't it fake internet money?"</h3><p>Most money students see is already digital: bank balances, cards, and payment apps. Bitcoin is different because the network verifies transactions without one company or bank running the whole system.</p></div>
+            <div class="tool"><h3>"My parents say it is not real."</h3><p>That is a fair concern. A respectful answer is: we are not buying it or recommending it. We are studying how one payment network works, why people argue about it, and what risks a business must understand.</p></div>
+          </div>
+        </div>
+        <div class="panel span-12">
+          <h2>Why Admin Can Approve It</h2>
+          <div class="teacher-tools">
+            <div class="tool"><h3>No Real Wallets</h3><p>Students use simulated sats only. No account creation, no trading, no mining, and no purchases.</p></div>
+            <div class="tool"><h3>Balanced Framing</h3><p>Bitcoin is treated as one payment technology with tradeoffs, not as an investment recommendation.</p></div>
+            <div class="tool"><h3>Transferable Skills</h3><p>The core skills are budgeting, fraud prevention, payment choice, customer trust, and ethical business decisions.</p></div>
+            <div class="tool"><h3>Data Light</h3><p>The GitHub version runs as a static page. It does not require logins or collect student financial information.</p></div>
+          </div>
+        </div>
+        <div class="panel span-12">
+          <h2>Assessment And Discussion</h2>
+          <div class="teacher-tools">
+            <div class="tool"><h3>Exit Ticket</h3><p>Name one situation where Bitcoin could help a small business, and one situation where it would add risk.</p></div>
+            <div class="tool"><h3>Team Reflection</h3><p>What decision increased trust the most? What decision protected the business from a bad outcome?</p></div>
+            <div class="tool"><h3>Assessment Prompt</h3><p>Explain Bitcoin, scarcity, private keys, volatility, and customer payment options using your booth as the example.</p></div>
+            <div class="tool"><h3>Rubric Snapshot</h3><p>Look for accurate vocabulary, clear tradeoff reasoning, safe key behavior, and balanced risk language.</p></div>
+          </div>
+          <p><button class="primary-btn" onclick="window.print()">Print Teacher Packet</button></p>
+        </div>
+        <div class="panel span-12">
+          <h2>Research Base</h2>
+          <div class="teacher-tools">
+            <div class="tool"><h3>CFPB Youth Financial Capability</h3><p><a href="https://www.consumerfinance.gov/consumer-tools/educator-tools/youth-financial-education/learn/" target="_blank" rel="noopener">Research-based building blocks</a> for youth financial capability: executive function, money habits, and financial decision-making.</p></div>
+            <div class="tool"><h3>OECD PISA Financial Literacy</h3><p><a href="https://www.oecd.org/en/topics/student-financial-literacy.html" target="_blank" rel="noopener">International student data</a> on how 15-year-olds understand financial concepts, risks, and real-life money decisions.</p></div>
+            <div class="tool"><h3>School Financial Education Meta-Analysis</h3><p><a href="https://ideas.repec.org/a/eee/ecoedu/v78y2020ics0272775718306940.html" target="_blank" rel="noopener">Kaiser and Menkhoff</a> found school-based programs improve financial knowledge, with smaller positive effects on behavior.</p></div>
+            <div class="tool"><h3>U.S. Policy And Need</h3><p><a href="https://www.councilforeconed.org/financial-education-requirements-soar-in-americas-high-schools/" target="_blank" rel="noopener">CEE's Survey of the States</a> tracks growing personal finance education requirements across the U.S.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const rounds = [
+      {
+        title: "Pick Your Booth Offer",
+        story: "You have $120 to start. The school market opens in one hour. What do you sell?",
+        choices: [
+          { label: "Low-cost sticker packs", desc: "Easy to explain, low risk, smaller profit.", cash: -25, sats: 70, trust: 8, score: 12, note: "Smart starter offer. Low-cost products help young businesses test demand without betting everything." },
+          { label: "Imported gadget mystery boxes", desc: "Trendy, expensive, hard to return.", cash: -95, sats: 20, trust: -6, score: 4, note: "Risky inventory can trap your cash. Entrepreneurs protect runway first." },
+          { label: "Preorder custom bracelets", desc: "Collect orders first, produce after demand is real.", cash: 30, sats: 90, trust: 6, score: 16, note: "Excellent. Preorders prove demand and reduce waste." },
+          { label: "Nothing yet", desc: "Wait until another team proves what works.", cash: 0, sats: 10, trust: -5, score: 2, note: "Research matters, but no action means no learning from customers." }
+        ]
+      },
+      {
+        title: "The Limited Drop",
+        story: "Only 30 holo stickers arrive, but around 200 students want one. Scarcity is real now: not everyone can get the thing they want.",
+        choices: [
+          { label: "Raise the price with no explanation", desc: "You could make more money fast.", cash: 58, sats: 20, trust: -12, score: 2, note: "Scarcity can raise prices, but surprise pricing can feel unfair. Trust matters when demand is bigger than supply." },
+          { label: "First come, first served", desc: "Simple, fast, and easy to run.", cash: 36, sats: 40, trust: -3, score: 8, note: "Simple rules help, but they can leave people frustrated if the line forms before everyone hears about it." },
+          { label: "Use preorders and a waitlist", desc: "Track demand and avoid fake promises.", cash: 22, sats: 75, trust: 12, score: 16, note: "Strong scarcity plan. You admitted the limit, tracked demand, and avoided pretending there was enough for everyone." },
+          { label: "Promise everyone will get one", desc: "That keeps the crowd excited for now.", cash: 10, sats: 10, trust: -18, score: -6, note: "A promise can become a debt. When supply is limited, honest limits protect customers and the business." }
+        ]
+      },
+      {
+        title: "Choose Payment Options",
+        story: "A few students ask if they can pay with cash, card, or Bitcoin over Lightning. Your teacher wants a simple, safe plan.",
+        choices: [
+          { label: "Cash only", desc: "Simple, but some customers cannot buy.", cash: 35, sats: 20, trust: 1, score: 7, note: "Simple works, but businesses lose sales when payment choices are too narrow." },
+          { label: "Cash + school-approved digital payments", desc: "Balanced and easy to supervise.", cash: 55, sats: 80, trust: 10, score: 15, note: "Best practical choice. Payment options should match the customer and the rules." },
+          { label: "Bitcoin only", desc: "Exciting, but too confusing for most buyers.", cash: 12, sats: 120, trust: -8, score: 5, note: "A payment tool is only useful if customers can use it. Novelty is not the same as product-market fit." },
+          { label: "Ask customers for private keys", desc: "You heard keys are needed for Bitcoin.", cash: -20, sats: 0, trust: -20, score: -8, note: "Never ask for private keys. A private key is control of the money." }
+        ]
+      },
+      {
+        title: "Customer Question",
+        story: "A customer points at the Bitcoin sign and asks, 'Wait, what is Bitcoin?' You have one sentence before the line backs up.",
+        choices: [
+          { label: "It is digital money you can send online", desc: "Explain the basic idea without making a promise.", cash: 18, sats: 80, trust: 14, score: 18, note: "That answer works. Bitcoin is digital money sent over a network, and good explanations stay clear, short, and balanced." },
+          { label: "It will probably make you rich", desc: "That sounds exciting, but it is a prediction.", cash: 12, sats: 50, trust: -18, score: -8, note: "That is hype, not education. Students should not present Bitcoin as a promise of profit." },
+          { label: "It is too complicated to explain", desc: "Avoid the question and keep the line moving.", cash: 5, sats: 20, trust: -8, score: 0, note: "Avoiding the question loses trust. If your booth accepts a payment method, your team should be able to explain it simply." },
+          { label: "It is money with a 21 million limit", desc: "Connect it to scarcity, but keep it understandable.", cash: 10, sats: 70, trust: 8, score: 12, note: "Good foundation. The 21 million limit helps explain scarcity, but students still need to mention that Bitcoin is digital and sent over a network." }
+        ]
+      },
+      {
+        title: "Pushback At The Booth",
+        story: "Someone says, 'My parents say Bitcoin is fake internet money. Isn't it a scam?' Other students look over to hear your answer.",
+        choices: [
+          { label: "Some scams use Bitcoin, but Bitcoin itself is a network", desc: "Separate the technology from bad behavior around it.", cash: 8, sats: 80, trust: 16, score: 18, note: "Strong answer. Scams can involve dollars, gift cards, or Bitcoin. The payment tool is different from the scammer using it." },
+          { label: "Your parents just do not get it", desc: "Dismiss the concern and sound superior.", cash: 0, sats: 20, trust: -18, score: -8, note: "That loses trust. A good operator respects family concerns and answers without insulting anyone." },
+          { label: "It is real because people trade it for dollars", desc: "Point to market value, but keep limits clear.", cash: 10, sats: 60, trust: 6, score: 10, note: "Partly useful. Bitcoin has a market price and real users, but price alone does not make something safe or appropriate for every situation." },
+          { label: "It is fake unless a government prints it", desc: "Treat only paper cash as real money.", cash: 2, sats: 10, trust: -6, score: 1, note: "Too narrow. Most money people use now is digital bank balances, cards, and payment apps. The better question is how a system is trusted and verified." }
+        ]
+      },
+      {
+        title: "Protect The Wallet",
+        story: "Your team earns sats in a demo wallet. Someone in the hallway says they can double it if you share the recovery phrase.",
+        choices: [
+          { label: "Share it for the bonus", desc: "They promise it is safe.", cash: -35, sats: -70, trust: -18, score: -10, note: "Classic scam. Recovery phrases and private keys are never shared." },
+          { label: "Refuse and tell the teacher", desc: "Keep the phrase private and report the scam.", cash: 0, sats: 120, trust: 14, score: 18, note: "Correct. Security behavior is part of financial literacy." },
+          { label: "Post it in the team chat", desc: "Only your friends are there.", cash: -15, sats: -40, trust: -8, score: -4, note: "Team chats can be copied, screenshotted, or compromised. Secrets need stronger handling." },
+          { label: "Memorize it, no backup", desc: "No one can steal what is not written down.", cash: 0, sats: 30, trust: 0, score: 6, note: "Better than sharing, but risky. If you forget it, the funds are gone." }
+        ]
+      },
+      {
+        title: "Handle Price Swings",
+        story: "Bitcoin moves 12% during the week. Your booth earned both dollars and sats. How do you explain that to the class?",
+        choices: [
+          { label: "Say Bitcoin always goes up", desc: "Keep everyone excited.", cash: 10, sats: 40, trust: -12, score: -5, note: "Overpromising damages trust. Volatility means the price can move sharply in either direction." },
+          { label: "Use it as a volatility lesson", desc: "Show gains, losses, and risk controls.", cash: 20, sats: 100, trust: 12, score: 18, note: "Strong answer. The goal is judgment, not hype." },
+          { label: "Hide the result", desc: "No one needs to know.", cash: 0, sats: 20, trust: -9, score: 0, note: "Transparent records build trust, especially in a classroom business." },
+          { label: "Put all cash into Bitcoin", desc: "The booth could get rich.", cash: -55, sats: 130, trust: -10, score: 3, note: "Concentration risk is real. Businesses need cash for supplies, refunds, and operations." }
+        ]
+      },
+      {
+        title: "Customer Trust Moment",
+        story: "A younger student overpays by mistake. Nobody else notices.",
+        choices: [
+          { label: "Keep it", desc: "Profit is profit.", cash: 20, sats: 0, trust: -20, score: -8, note: "Short-term money, long-term reputation damage. Trust is an asset." },
+          { label: "Refund and explain the receipt", desc: "Show the transaction and fix it.", cash: -2, sats: 90, trust: 18, score: 16, note: "Excellent. Transparent records can help customers trust a business." },
+          { label: "Offer store credit only", desc: "The money stays in the booth.", cash: 8, sats: 20, trust: 1, score: 5, note: "Better than keeping it, but the fairest fix is a direct refund." },
+          { label: "Ask your friend what to do later", desc: "Pause the line and hope it resolves.", cash: 0, sats: 10, trust: -4, score: 3, note: "When customer money is involved, clear policy beats improvising." }
+        ]
+      },
+      {
+        title: "Final Pitch",
+        story: "The principal asks whether this should become a full school module. What is your pitch?",
+        choices: [
+          { label: "Bitcoin will make everyone rich", desc: "Big promise, big attention.", cash: 0, sats: 30, trust: -18, score: -10, note: "That pitch would get shut down. Schools need education, not investment promises." },
+          { label: "It teaches payment tech and business risk", desc: "Clear, safe, and standards-friendly.", cash: 65, sats: 150, trust: 20, score: 22, note: "Winning pitch. Tie Bitcoin to entrepreneurship, critical thinking, cybersecurity, and financial literacy." },
+          { label: "It is mostly a game day reward", desc: "Fun, but not academic.", cash: 20, sats: 40, trust: 1, score: 5, note: "Fun helps, but buyers pay for learning outcomes." },
+          { label: "Only advanced coders can use it", desc: "Make it sound elite.", cash: 0, sats: 10, trust: -5, score: 1, note: "The best classroom product is accessible. No wallet, coding, or prior crypto knowledge required." }
+        ]
+      }
+    ];
+
+    const modeMeta = {
+      standard: { label: "Standard Market Day", cashStart: 120, cashFactor: 1, satsFactor: 1, trustPositive: 1, trustNegative: 1 },
+      parent: { label: "Parent Night", cashStart: 120, cashFactor: .95, satsFactor: 1, trustPositive: 1.25, trustNegative: 1.35 },
+      tech: { label: "Tech Club Fair", cashStart: 120, cashFactor: 1, satsFactor: 1.28, trustPositive: 1, trustNegative: 1.2 },
+      hard: { label: "Hard Mode", cashStart: 95, cashFactor: .9, satsFactor: 1.1, trustPositive: 1.1, trustNegative: 1.35 }
+    };
+
+    const initialState = { cash: 120, sats: 0, trust: 50, score: 0, round: 0, picked: false, history: [], flags: {}, mode: "standard", started: false };
+    let state = { ...initialState };
+
+    const money = value => "$" + Math.round(value);
+    const clamp = (num, min, max) => Math.max(min, Math.min(max, num));
+    const modeSelect = document.getElementById("modeSelect");
+    const hardUnlocked = () => localStorage.getItem("satstackHardUnlocked") === "yes";
+
+    function updateStats() {
+      document.getElementById("cash").textContent = money(state.cash);
+      document.getElementById("sats").textContent = Math.max(0, Math.round(state.sats)).toLocaleString();
+      document.getElementById("trust").textContent = clamp(Math.round(state.trust), 0, 100);
+      document.getElementById("score").textContent = Math.round(state.score);
+    }
+
+    function renderProgress() {
+      document.getElementById("progress").innerHTML = rounds.map((_, index) => {
+        return `<div class="step ${index < state.round ? "done" : ""}"></div>`;
+      }).join("");
+      document.getElementById("progress").style.gridTemplateColumns = `repeat(${rounds.length}, 1fr)`;
+      document.getElementById("decisionLabel").textContent = state.started ? `Decision ${Math.min(state.round + 1, rounds.length)} of ${rounds.length}` : "Ready";
+      document.getElementById("modeLabel").textContent = modeMeta[state.mode].label;
+    }
+
+    function updateModeLock() {
+      const hard = modeSelect.querySelector('option[value="hard"]');
+      hard.disabled = !hardUnlocked();
+      hard.textContent = hardUnlocked() ? "Hard Mode - tighter budget, tougher review" : "Hard Mode - unlocks after one completed run";
+      if (modeSelect.value === "hard" && !hardUnlocked()) modeSelect.value = "standard";
+    }
+
+    function adjusted(choice) {
+      const mode = modeMeta[state.mode];
+      const trustFactor = choice.trust >= 0 ? mode.trustPositive : mode.trustNegative;
+      return {
+        cash: Math.round(choice.cash * mode.cashFactor),
+        sats: Math.round(choice.sats * mode.satsFactor),
+        trust: Math.round(choice.trust * trustFactor),
+        score: choice.score
+      };
+    }
+
+    function deltaPill(label, value, goodWhenPositive = true) {
+      const sign = value > 0 ? "+" : "";
+      const kind = value === 0 ? "" : ((value > 0) === goodWhenPositive ? " good" : " bad");
+      return `<span class="delta${kind}">${label} ${sign}${value}</span>`;
+    }
+
+    function choiceHint(choice) {
+      const label = choice.label;
+      if (label.includes("mystery") || label.includes("Share") || label.includes("always goes up") || label.includes("make you rich") || label.includes("make everyone rich") || label.includes("Raise the price") || label.includes("Promise everyone") || label.includes("do not get it")) return "High risk";
+      if (label.includes("private keys") || label.includes("Post it")) return "Security red flag";
+      if (label.includes("Preorder") || label.includes("waitlist") || label.includes("school-approved") || label.includes("digital money") || label.includes("21 million") || label.includes("Some scams") || label.includes("trade it for dollars") || label.includes("volatility lesson") || label.includes("payment tech")) return "Balanced strategy";
+      if (label.includes("Refuse") || label.includes("Refund")) return "Trust builder";
+      if (label.includes("too complicated")) return "Avoidance";
+      if (label.includes("First come")) return "Fast rule";
+      if (label.includes("Bitcoin only") || label.includes("all cash")) return "Bold move";
+      if (label.includes("Nothing") || label.includes("Hide")) return "Avoidance";
+      return "Everyday choice";
+    }
+
+    function applyFlags(choice) {
+      const label = choice.label;
+      if (label.includes("Preorder")) state.flags.preorders = true;
+      if (label.includes("Bitcoin only")) state.flags.bitcoinOnly = true;
+      if (label.includes("school-approved")) state.flags.safePayments = true;
+      if (label.includes("private keys") || label.includes("Share it") || label.includes("Post it")) state.flags.keyMistake = true;
+      if (label.includes("Refuse")) state.flags.securityBadge = true;
+      if (label.includes("always goes up") || label.includes("make everyone rich")) state.flags.hype = true;
+      if (label.includes("Refund")) state.flags.customerHero = true;
+    }
+
+    function roundStory(round) {
+      if (state.mode === "parent" && state.round === 0) return `${round.story} Parents are visiting tonight, so sloppy choices will cost more trust.`;
+      if (state.mode === "tech" && state.round === 5) return `${round.story} More students recognize crypto scams, but scammers show up too.`;
+      if (state.flags.bitcoinOnly && state.round === 5) return `${round.story} Since you advertised Bitcoin payments, classmates ask who controls the keys.`;
+      if (state.flags.preorders && state.round === 7) return `${round.story} Your preorder customers are watching how you handle mistakes.`;
+      if (state.trust < 35 && state.round === 8) return `${round.story} The principal already heard students are confused, so your pitch needs to be extra clear.`;
+      return round.story;
+    }
+
+    function consequence(choice) {
+      if (state.cash < 35) return "Your cash cushion is thin. In a longer game, that would make supplies, refunds, and emergencies harder.";
+      if (state.trust < 30) return "Trust is now your bottleneck. Customers may still buy once, but teachers will question the plan.";
+      if (choice.label.includes("digital money")) return "That is the booth-safe answer: simple enough for a customer, accurate enough for class, and not an investment pitch.";
+      if (choice.label.includes("21 million")) return "Scarcity is part of the answer, but it works best after students understand Bitcoin is digital money on a network.";
+      if (choice.label.includes("Some scams")) return "That is the strongest pushback answer: calm, respectful, and specific about risk.";
+      if (choice.label.includes("trade it for dollars")) return "Market value is real, but it is not the whole story. Real things can still be risky.";
+      if (choice.label.includes("government prints it")) return "That answer misses how much money is already digital. Verification matters more than whether something is paper.";
+      if (state.flags.securityBadge && state.round === 5) return "You just earned the Cyber-Safe Operator unlock: you protected the wallet and the class.";
+      if (state.flags.preorders && state.round === 7) return "Because you used preorders, this trust moment matters even more. Customers remember who handles money fairly.";
+      if (choice.label.includes("Bitcoin only")) return "Cool technology still has to meet real users where they are. Access is part of product design.";
+      return "The scoreboard moved because business choices create tradeoffs, not just right and wrong answers.";
+    }
+
+    function renderIntro() {
+      state = { ...initialState, mode: modeSelect.value };
+      updateStats();
+      renderProgress();
+      document.getElementById("roundTitle").textContent = "School Market Launch";
+      document.getElementById("roundStory").textContent = "Choose a class challenge, then open the booth. Your team will make nine decisions about inventory, scarcity, payments, explaining Bitcoin, pushbacks, security, volatility, trust, and the final pitch.";
+      document.getElementById("choices").innerHTML = "";
+      const outcome = document.getElementById("outcome");
+      outcome.className = "outcome";
+      outcome.textContent = "";
+    }
+
+    function renderReport() {
+      localStorage.setItem("satstackHardUnlocked", "yes");
+      updateModeLock();
+      const trust = clamp(Math.round(state.trust), 0, 100);
+      let rating = "Needs a safer business plan";
+      if (trust >= 75 && state.score >= 70) rating = "School-Ready Operator";
+      else if (state.flags.securityBadge && trust >= 55) rating = "Cybersecurity Champion";
+      else if (state.cash >= 170 && trust >= 55) rating = "Careful Treasurer";
+      else if (trust >= 65) rating = "Customer Champion";
+      else if (state.sats >= 420 && trust < 55) rating = "Risk-Taking Founder";
+
+      document.getElementById("decisionLabel").textContent = "Final Booth Report";
+      document.getElementById("roundTitle").textContent = "Your Booth Report";
+      document.getElementById("roundStory").textContent = `${rating}: you finished with ${money(state.cash)}, ${Math.max(0, Math.round(state.sats)).toLocaleString()} sats, ${trust} trust, and ${Math.round(state.score)} operator points.`;
+      document.getElementById("choices").innerHTML = `
+        <button type="button" class="choice" id="teacherGuideBtn"><b>Open Teacher Guide</b><span>Use the report for discussion, exit tickets, and assessment.</span></button>
+        <button type="button" class="choice" id="runAgainBtn"><b>Run It Again</b><span>Try another challenge mode and compare the outcome.</span></button>
+      `;
+      document.getElementById("teacherGuideBtn").addEventListener("click", () => showTab("teacher"));
+      document.getElementById("runAgainBtn").addEventListener("click", startGame);
+
+      const risk = state.flags.keyMistake ? "Key safety needs repair." : state.flags.hype ? "Hype language weakened trust." : state.cash < 45 ? "Cash cushion got too thin." : "Keep explaining tradeoffs clearly.";
+      const strength = state.flags.securityBadge ? "wallet safety" : state.flags.customerHero ? "customer trust" : state.flags.safePayments ? "payment design" : "entrepreneurial decision-making";
+      const outcome = document.getElementById("outcome");
+      outcome.className = "outcome show";
+      outcome.innerHTML = `
+        <div class="report">
+          <div class="report-card"><b>Strongest skill</b>${strength}</div>
+          <div class="report-card"><b>Biggest risk</b>${risk}</div>
+          <div class="report-card"><b>Replay challenge unlocked</b>Hard Mode is now available. Can you finish with 70+ trust and positive cash?</div>
+          <div class="report-card"><b>Decision trail</b><ol class="history-list">${state.history.map(item => `<li>${item.round}: ${item.choice}</li>`).join("")}</ol></div>
+        </div>
+      `;
+    }
+
+    function renderRound() {
+      updateStats();
+      renderProgress();
+      const outcome = document.getElementById("outcome");
+      outcome.className = "outcome";
+      outcome.textContent = "";
+
+      if (!state.started) {
+        renderIntro();
+        return;
+      }
+
+      if (state.round >= rounds.length) {
+        renderReport();
+        return;
+      }
+
+      const round = rounds[state.round];
+      document.getElementById("roundTitle").textContent = round.title;
+      document.getElementById("roundStory").textContent = roundStory(round);
+      document.getElementById("choices").innerHTML = round.choices.map((choice, index) => {
+        return `
+          <button type="button" class="choice" data-choice="${index}">
+            <b>${choice.label}</b>
+            <span>${choice.desc}</span>
+            <span class="choice-hint">${choiceHint(choice)}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function pickChoice(index) {
+      if (state.picked) return;
+      state.picked = true;
+      const choice = rounds[state.round].choices[index];
+      const delta = adjusted(choice);
+      state.cash += delta.cash;
+      state.sats = Math.max(0, state.sats + delta.sats);
+      state.trust = clamp(state.trust + delta.trust, 0, 100);
+      state.score += delta.score;
+      applyFlags(choice);
+      state.history.push({ round: rounds[state.round].title, choice: choice.label });
+      updateStats();
+      document.querySelectorAll(".choice").forEach((button, buttonIndex) => {
+        button.classList.toggle("selected", buttonIndex === index);
+        if (buttonIndex !== index) button.classList.add("locked");
+      });
+      const outcome = document.getElementById("outcome");
+      outcome.innerHTML = `
+        <strong>What changed:</strong>
+        <div class="delta-row">
+          ${deltaPill("Cash", delta.cash)}
+          ${deltaPill("Sats", delta.sats)}
+          ${deltaPill("Trust", delta.trust)}
+          ${deltaPill("Operator", delta.score)}
+        </div>
+        <p>${choice.note}</p>
+        <p>${consequence(choice)}</p>
+        <p><strong>Quick reflection:</strong> What did this choice protect, and what did it put at risk?</p>
+        <div class="outcome-actions"><button class="primary-btn" id="nextRound">Keep Going</button></div>
+      `;
+      outcome.className = "outcome show";
+      document.getElementById("nextRound").addEventListener("click", () => {
+        state.round += 1;
+        state.picked = false;
+        renderRound();
+      });
+      document.getElementById("nextRound").focus();
+    }
+
+    function showTab(tabId) {
+      document.querySelectorAll(".section").forEach(section => section.classList.toggle("active", section.id === tabId));
+      document.querySelectorAll(".tab").forEach(tab => tab.classList.toggle("active", tab.dataset.tab === tabId));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.querySelectorAll(".tab").forEach(tab => tab.addEventListener("click", () => showTab(tab.dataset.tab)));
+    document.getElementById("choices").addEventListener("click", event => {
+      const button = event.target.closest("[data-choice]");
+      if (!button) return;
+      pickChoice(Number(button.dataset.choice));
+    });
+    function startGame() {
+      updateModeLock();
+      const selectedMode = modeSelect.value;
+      const mode = modeMeta[selectedMode];
+      state = { ...initialState, cash: mode.cashStart, mode: selectedMode, started: true, history: [], flags: {} };
+      renderRound();
+      showTab("play");
+    }
+    document.getElementById("startBtn").addEventListener("click", startGame);
+    function resetGame() {
+      renderIntro();
+      showTab("play");
+    }
+    document.getElementById("resetBtn").addEventListener("click", resetGame);
+    modeSelect.addEventListener("change", renderIntro);
+
+    updateModeLock();
+    renderIntro();
+  </script>
+</body>
+</html>
